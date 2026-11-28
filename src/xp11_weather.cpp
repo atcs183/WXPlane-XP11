@@ -207,6 +207,13 @@ void apply(const Record* record) {
             set(g_refs.shearDirection[i], std::fmod(source->direction + 360.0f, 360.0f));
             set(g_refs.shearSpeed[i], std::max(0.0f, source->gust_speed - source->speed) * 1.94384449f);
             set(g_refs.turbulence[i], std::max(0.0f, std::min(10.0f, source->turbulence * 10.0f)));
+        } else {
+            restore(g_refs.windAltitude[i]);
+            restore(g_refs.windDirection[i]);
+            restore(g_refs.windSpeed[i]);
+            restore(g_refs.shearDirection[i]);
+            restore(g_refs.shearSpeed[i]);
+            restore(g_refs.turbulence[i]);
         }
     }
     size_t cloudIndex = 0;
@@ -230,17 +237,20 @@ void apply(const Record* record) {
         ++cloudIndex;
     }
     if (info.visibility > 0.0f) set(g_refs.visibility, info.visibility);
+    else restore(g_refs.visibility);
     set(g_refs.rain, std::max(0.0f, std::min(1.0f, info.precip_rate)));
     set(g_refs.thunderstorm, info.precip_rate >= 0.65f ? std::min(1.0f, info.precip_rate) : 0.0f);
     if (info.pressure_alt > 0.0f) set(g_refs.pressure, info.pressure_alt / 3386.389f);
     else if (info.pressure_sl > 0.0f) set(g_refs.pressure, info.pressure_sl / 3386.389f);
+    else restore(g_refs.pressure);
     if (info.temperature_alt > -273.15f) {
         set(g_refs.temperature, info.temperature_alt + static_cast<float>(record->groundAltitudeM * 0.0065));
-    }
+    } else restore(g_refs.temperature);
     if (info.dewpoint_alt > -273.15f) {
         set(g_refs.dewpoint, info.dewpoint_alt + static_cast<float>(record->groundAltitudeM * 0.0065));
-    }
-    set(g_refs.thermalRate, info.thermal_climb);
+    } else restore(g_refs.dewpoint);
+    if (info.thermal_climb >= 0.0f) set(g_refs.thermalRate, info.thermal_climb);
+    else restore(g_refs.thermalRate);
 }
 
 Record makeLocation(double latitude, double longitude, double groundAltitudeM, XPLMWeatherInfo_t* info) {
