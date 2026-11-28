@@ -1,0 +1,26 @@
+name: Build X-Plane 11 plugin
+on: [push, workflow_dispatch]
+
+jobs:
+  windows-proton-plugin:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download X-Plane SDK 4.3
+        shell: bash
+        run: |
+          curl -fsSL https://developer.x-plane.com/wp-content/plugins/code-sample-generation/sdk_zip_files/XPSDK430.zip -o sdk.zip
+          unzip -q sdk.zip -d sdk
+          echo "SDK_DIR=$(find "$PWD/sdk" -type d -name CHeaders -exec dirname {} \; | head -1)" >> "$GITHUB_ENV"
+      - name: Install static Windows dependencies
+        run: vcpkg install curl:x64-windows-static
+      - name: Configure XP11 target
+        shell: bash
+        run: cmake -S . -B build-xp11 -DXPLANE_SDK="$SDK_DIR" -DWX_XPLANE_TARGET=11 -DWX_BUILD_TESTS=OFF -DCMAKE_TOOLCHAIN_FILE="$VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows-static
+      - name: Build plugin
+        run: cmake --build build-xp11 --config Release --parallel
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WXPlane-XP11-Proton-win_x64
+          path: build-xp11/package/WXPlane/win_x64
+

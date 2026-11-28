@@ -1,0 +1,84 @@
+# WXPlane changelog
+
+## 5.1.9
+- Steady pressure on the approach to an airport far from others: the pressure between airports was a smooth average that gave airports 100 nm away a large share, so near an airport with no close neighbours it could be several hPa off the airport's own. On an approach to Yellowknife X-Plane's altimeter setting read 30.14 inHg at 17 nm and came down to the METAR's 29.92 only inside 12 nm, and it moved up and down between updates. The pressure around each airport is now its own and blends into the average over about 30 nm, with no step at the edge of the airport's circle (pressure_anchor_nm; 0 brings back 5.1.8)
+- A wrong altimeter setting is caught where airports are few: a station far from the others was only left out when 3 airports lay within 100 nm, which northern Canada, Alaska and islands often do not have. There it is now checked against the global model's sea-level pressure (pressure_model_check)
+- No pressure dip after each update: X-Plane blends its own base weather in while it fades new weather in, so the pressure at the aircraft dipped toward the base for a minute or two after every update and climbed from standard pressure for 2-3 minutes at each start. X-Plane's base sea-level pressure is now set to WXPlane's at the aircraft while WXPlane runs, and put back when it is switched off (xp_base_pressure)
+
+## 5.1.8
+- No more false thunderstorms and lightning in heavy rain: a thunderstorm from the radar now needs something besides the radar's strength to agree - thunder, CB or lightning reported by an airport within 60 nm, a thunderstorm in the global model, or (over the US) a radar echo top of 7 km or more. Without that it is built as showers (when showers are reported or in the model, with no cumulonimbus and no lightning) or as steady rain. In a winter front over Dublin that reported light rain and drizzle, 42 radar squares had become thunderstorms with lightning everywhere: melting snow a kilometre or two up shows far stronger on radar than the rain that falls (storm_support; 0 brings back 5.1.7)
+- X-Plane's own preset clouds no longer show through: with a manual weather preset (IFR, say) its clouds, rain and low visibility stayed under WXPlane's weather wherever the reports were clear, so a CAVOK airport sat under an IFR overcast. While WXPlane sets the weather, X-Plane's base clouds and rain are cleared and its base visibility raised to 10 sm; the preset's values are put back when WXPlane is switched off (xp_base_clear; 0 leaves them)
+- Windows: 5.1.6 and 5.1.7 took a Windows path (D:\X-Plane 12\...) for an old Mac one. On every start they wrote a WXPlane.cfg.bak next to the settings, logged "settings could not be moved", and removed the METAR files in Output/real weather (WXPlane writes its own again within minutes). The settings themselves were never changed. Fixed; a WXPlane.cfg.bak left over can be deleted
+
+## 5.1.7
+- No more flat-topped towers in light rain (Europe): squares of light rain stood up to 5 km above a low deck, each its own height, with straight sides. Europe's radar has no echo tops, and the estimate made for showers gave even the lightest rain a cloud at least 3 km tall; light steady rain now falls from the cloud the stations and the global model have there. A single speckled pixel no longer makes a whole radar square of light rain count as showers, and low cloud just above the field is no longer taken for ground fog (which kept it out of the cloud smoothing)
+
+## 5.1.6
+- Mac: WXPlane's settings file and the METAR file for add-ons are now where they belong (Output/preferences/WXPlane.cfg, Output/real weather). X-Plane gives a plugin on a Mac old-style paths unless it asks for normal ones, and WXPlane did not ask: since the first Mac build its settings were a file in X-Plane's main folder with the whole path as its name, and 5.1.5's METAR folder the same. On the first start the settings are moved (nothing is lost; a WXPlane.cfg already in Output/preferences, which never took effect, is kept as WXPlane.cfg.bak) and the stray folder is removed. Windows and Linux are unchanged
+
+## 5.1.5
+- Clouds in rain and storms: no more square, slab-like clouds. Decks no longer end in vertical walls as high as the deck is deep, tops are no longer one flat level across the area, and the dry gaps between rain no longer open into square pits in solid cloud. A deck's top now comes down where it thins out, deep decks have uneven tops, and few or scattered clouds are no longer made as deep as the frontal cloud above them (deck_shape; 0 brings back 5.1.4's clouds)
+- Altimeter at airports above sea level: with the reported QNH set, the altimeter reads the field elevation on a cold or hot day too. WXPlane sent the QNH as X-Plane's sea-level pressure; X-Plane works pressure out through the real temperatures, so the altimeter was 30-50 ft out at fields around 650 ft and hundreds of feet at high fields in cold or hot air (qnh_temp_correct)
+- Tropopause: a front under a jet stream is no longer taken for the tropopause, and its height no longer steps by thousands of feet between neighbouring weather records across a jet stream; the temperature at the tropopause belongs to the height written (tropo_smooth)
+- X-Plane's own variation and evolution of its base weather are held off while WXPlane sets the weather (put back when WXPlane is switched off), and Log.txt says when X-Plane changes its base temperatures by itself (xp_base_steady)
+- METARs for other add-ons: WXPlane writes the world's current METARs into X-Plane's real-weather folder (Output/real weather) every 10 minutes, as X-Plane's own METAR file. With X-Plane's real weather off, which WXPlane needs, X-Plane stopped writing that file, and add-ons that read it (Little Navmap, Pilot2ATC and others) showed METARs days or weeks old. Not while X-Plane's own real weather is on (xp_metar_file)
+- European radar: steady rain and showers told apart from the reflectivity, as the US radar does, so steady rain is no longer built as convective cells; more, smaller squares for widespread rain (radar_natural_max 400)
+
+## 5.1.4
+- XPTablet: with Alpine Aviation's XPTablet installed, the WXPlane window fills the tablet's WXPlane page, with all its tabs, touch and scrolling (no Pop out tab there). XPTablet asks for it through a plugin message (embed.h)
+- AviTab tab: only with AviTab itself, never on XPTablet's screen; its full-screen click window is there only while the mouse points at the tablet, so X-Plane's own pop-up messages can be dismissed again
+- Overview: in a narrow window the °C / °F switch stands after the temperature instead of being cut off
+
+## 5.1.3
+- Map, worldwide: every airport in the world with a current METAR, as smaller dots by flight category; click one for its METAR (aviationweather.gov, every 10 minutes; world_metars)
+- Map beyond the weather loaded into X-Plane, for the part in view: global-model winds aloft (Winds), cloud cover as grey shading (Clouds), pilot reports (PIREPs), ECMWF turbulence for the whole world at 1 degree (Turb), the whole US radar mosaic and Europe's radar (OPERA). Display only: none of it is sent to X-Plane, so the sim's frame rate is not affected
+- Map: zoom out to 640, 1280 and 2500 nm
+- AviTab tab: a WXPlane icon on AviTab's home screen (AviTab in the 3D cockpit); tapped, the WXPlane map fills the tablet, with its layers, range, altitude and info windows, until AviTab's Home. Works alongside AviTab Browser, whatever order X-Plane draws the add-ons in. Only with AviTab itself: no icon when AviTab is not running, or while XPTablet runs (avitab_tab, avitab_icon_x / avitab_icon_y)
+- Settings: Detailed log. Off, Log.txt gets only WXPlane's main events, warnings and errors (detailed_log)
+- Blend ring: measures against the weather sent over the aircraft (rain counts), judges the sky as a whole rather than layer by layer, and compares the sea-level pressure correctly (it stopped at 1-5 % under rain); shown only while the weather at the aircraft is changing
+- Rain at an airport (from 5.1.2) and the first-load check: no second send of the first load (X-Plane's read-back lags what it draws by 2-3 minutes); Log.txt notes after 4 minutes whether it caught up
+
+## 5.1.2
+- Overcast (OVC) at a steady 97% coverage
+- Rain at an airport: the airport's rain cloud is no longer cut to a thin sheet under the deck above it (it looked like fog, X-Plane dropped the overcast over it and no rain fell)
+- Blend ring round the status dot: fills while X-Plane blends new weather in at the aircraft (shown only when the weather there is changing)
+- Update notice: at start-up, a yellow notice in the window when a newer WXPlane is out on SkunkCrafts Updater, with a Dismiss button (update_check)
+- Map: the local time under the cursor is right next to time-zone lines; Arizona (outside the Navajo Nation) and Saskatchewan, which keep standard time all year, are outlined in summer
+- Turbulence add-on check: X-ProTurb (a FlyWithLua script) is now recognised; with XPRealistic, WXPlane's turbulence can run alongside it (Turbulence with XPRealistic, in Settings)
+- Radar: the US radar download is retried after a short failure, and the rain-type check no longer flattens storms in an area just flown into
+- Log.txt: when the blend settled at the aircraft, and whether X-Plane's read-back took the first load (it lags what X-Plane draws by 2-3 minutes)
+
+## 5.1.1
+- Cloud coverage varies within each METAR category – FEW 10–25%, SCT 35–50%, BKN 70–85%, OVC 97–100% (97% from 5.1.2) – leaning to the heavy end next to heavier sky and to the light end next to lighter or clear sky
+- Cloud tops from the global model's humidity where it has cloud at a reported base (model_tops, on by default)
+- Reported cloud bases kept exactly, also for decks reported close together; decks are never joined (with more decks than slots the lightest goes, never a storm)
+- Clouds blend between neighbours only where the layers touch, start at the same height and are the same kind; no waves under the cloud, no layers out of order
+- Overcast and broken decks next to an airport keep the airport's heights and coverage in the rain around it; radar squares over an airport are split finer
+- Mist (BR) shown by the visibility alone, freeing a cloud slot; fog keeps its ground layer only near foggy airports
+- Turbulence add-on check: the X-Crafts ERJ's EICAS no longer locks the turbulence settings on a Mac either
+- Log.txt: a frame-rate check on every weather change (frame_check), and rain and model cloud cover at the aircraft
+
+## 5.1
+- Updates through SkunkCrafts Updater
+- Turbulence tab: live EDR bar and 30 s g meter
+- Windshear odds slider (0–1.0)
+- One °T/°M and °C/°F setting for the whole window; dial, arrows, map rotation, heading lock, PIREP winds and storm bearings follow it
+- Map tab: strongest cells merged within 3 nm, sortable, with a count; pilot report list beside the map; click either to fly the map there
+- North/Heading Lock on the Winds & Temps and Airports tabs
+- Softer storm edges, no cloud spires; smoother map radar
+- Lists in whole rows with scroll bars and counts beside titles; popups never outside the map; altitude slider clear of the map; sharper logo; even tabs
+- Aircraft plugins (e.g. ERJ EICAS) no longer lock turbulence settings
+- Dim at night (Settings, on by default): the window dims with the daylight so the night cockpit no longer darkens while it is open
+- Overcast (OVC) at 97% coverage, never thinned below 95% where it blends with its neighbours
+- Broken (BKN) at 75–80% coverage (was 70%), varying from station to station
+- Refresh and Pop out as tabs, with the status in a bubble above them
+- All tabs stay up during the first download; a slow download shows "Still downloading… 0:47" instead of a frozen countdown
+- Map popups keep off the map's buttons and can't be dragged onto each other ("max popups" fixed)
+- North Lock: north is the north at the + when the map is moved off the aircraft (°M turns the map with the local variation); "Center On Aircraft"
+- Pop-in opens a fresh window in the sim; sturdier METAR/ATIS reading
+- Australia/New Zealand daylight saving time; rough-top clouds keep their deck's layers; many smaller fixes
+
+## 5.0
+- Winds aloft, clouds and time zones on the map, with an altitude slider (ACFT / SFC / COMP)
+- Units per section, PIREPs of every type, draggable map popups
+- Turbulence add-on detection (ActiveSky XP, xProTurb …), OPERA backup feed, search by FAA code, 320 nm zoom
