@@ -4436,7 +4436,7 @@ void updateCheckStop() {
 
 PLUGIN_API int XPluginStart(char* outName, char* outSig, char* outDesc) {
     std::strcpy(outName, "WXPlane");
-    std::strcpy(outSig, "com.wxplane.xp12.noaa");
+    std::strcpy(outSig, "com.wxplane.xp11.noaa");
     std::strcpy(outDesc, "WXPlane " WX_VERSION ": live METAR/ATIS weather, GFS winds and clouds aloft, NOAA MRMS and EUMETNET OPERA radar, turbulence and windshear.");
 
     // 5.1.6: native paths ("/Users/.../X-Plane 12/Output/preferences" on a Mac). Without this X-Plane gives a plugin on a Mac HFS
