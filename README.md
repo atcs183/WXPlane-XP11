@@ -12,7 +12,7 @@ XP11 supports only three global wind and cloud layers. The backend maps reports 
 
 The **Build X-Plane 11 plugin** GitHub Actions workflow builds `win_x64/WXPlane.xpl`, the plugin format needed by Windows XP11 under Proton. Its artifact is named `WXPlane-XP11-Proton-win_x64`.
 
-Extract the artifact into `X-Plane 11/Resources/plugins/`. The resulting layout must be `Resources/plugins/WXPlane/win_x64/WXPlane.xpl`. Remove `Resources/plugins/WXPlane` to uninstall. Do not use the Linux `lin_x64` build with the Windows XP11 executable.
+Create `X-Plane 11/Resources/plugins/WXPlane/`, then extract the artifact inside that folder. The resulting layout must be `Resources/plugins/WXPlane/win_x64/WXPlane.xpl`. Remove `Resources/plugins/WXPlane` to uninstall. Do not use the Linux `lin_x64` build with the Windows XP11 executable.
 
 To build locally, use CMake, an X-Plane SDK 4.3 folder and the dependencies noted in `.github/workflows/build-xp11.yml`. Configure with `-DWX_XPLANE_TARGET=11`; the XP11 target compiles against XPLM303 and does not include the XPLMWeather header.
 
